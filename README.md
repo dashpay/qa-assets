@@ -18,8 +18,4 @@ Fuzz testing seed corpora for [dashpay/dash](https://github.com/dashpay/dash).
 ./src/test/fuzz/fuzz_target_name fuzz_seed_corpus/target_name/
 ```
 
-## Stats
 
-- 16,779 corpus inputs across 97 target directories
-- Chain data extracted from block 2429744 (1,000 blocks scanned)
-- Includes: blocks, transactions, ProRegTx, CbTx, asset lock/unlock, governance objects, CoinJoin messages, BLS operations, LLMQ messages, masternode data
