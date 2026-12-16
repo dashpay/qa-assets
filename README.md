@@ -1,21 +1,27 @@
 # Dash QA Assets
 
-Fuzz testing seed corpora for [dashpay/dash](https://github.com/dashpay/dash).
+Coverage-minimized fuzz testing seed corpora for [dashpay/dash](https://github.com/dashpay/dash).
 
 ## Structure
 
-- `fuzz_seed_corpus/` — Seed corpus inputs organized by fuzz target name
+- `fuzz_corpora/<target_name>/` — Minimized, crash-free seed corpora organized by fuzz target name (matching `bitcoin-core/qa-assets` layout).
 
-## Corpus Sources
+## Summary
 
-- **VM continuous fuzzing** — libFuzzer-generated inputs from ~34h of continuous fuzzing on aarch64-linux
-- **Mainnet chain extraction** — Real serialized data extracted from a fully synced Dash mainnet node via `contrib/fuzz/seed_corpus_from_chain.py`
+- **Targets**: 141 Dash-specific and Dash-extended fuzz targets (all inherited Bitcoin Core targets continue to use `bitcoin-core/qa-assets/fuzz_corpora/`).
+- **Inputs**: 37,675 minimized inputs (~21 MiB total, down from ~156 MiB of duplicated unminimized corpora across `fuzz/corpora/` and `fuzz_seed_corpus/`).
+- **Verification**: Every target corpus is minimized via libFuzzer `-merge=1` and verified crash-free under Clang ASan + UBSan + IntegerSanitizer + Float-Divide-By-Zero.
 
 ## Usage
 
 ```bash
-# Run a fuzz target with this corpus
-./src/test/fuzz/fuzz_target_name fuzz_seed_corpus/target_name/
+# Replay a single target against its corpus
+FUZZ=evo_snapshot_decode ./build/src/test/fuzz/fuzz -runs=0 fuzz_corpora/evo_snapshot_decode/
+
+# Replay all targets via the Dash Core fuzz runner
+python3 contrib/fuzz/fuzz_expand.py \
+  --fuzz-bin ./build/src/test/fuzz/fuzz \
+  --seed-dir /path/to/qa-assets/fuzz_corpora \
+  --crash-dir /tmp/fuzz-crashes \
+  --mode replay
 ```
-
-
